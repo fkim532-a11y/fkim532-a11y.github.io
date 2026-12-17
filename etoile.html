@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Étoile du Passeur — tirez une carte</title>
+<meta name="description" content="Un oracle de cinquante cartes peintes à l'aquarelle. Tirez une carte et lisez son message ; les tirages complets sont dans l'application.">
+<meta name="theme-color" content="#26292D">
+<link rel="icon" type="image/webp" href="etoile/dos.webp">
+<style>
+  /* Les polices et les couleurs de l'application (Noto Serif ; l'or de l'étoile, le papier, l'ardoise). */
+  @font-face{font-family:"Noto Serif";src:url(etoile/noto_serif_regular.ttf)}
+  @font-face{font-family:"Noto Serif";font-style:italic;src:url(etoile/noto_serif_italic.ttf)}
+  @font-face{font-family:"Noto Serif Display";src:url(etoile/noto_serif_display.ttf)}
+  :root{--or:#CDAF72;--papier:#F2E8D2;--doux:#C9BFAC;--ardoise:#26292D}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--papier);background:var(--ardoise) url(etoile/ardoise.webp) center/cover fixed;
+    font:17px/1.6 "Noto Serif",Georgia,serif;text-align:center;
+    display:flex;flex-direction:column;align-items:center;padding:20px 18px 40px;
+  }
+  a{color:var(--or)}
+  .retour{align-self:flex-start;font-size:14px;text-decoration:none;opacity:.85}
+  .retour:hover{opacity:1;text-decoration:underline}
+  h1{font:400 clamp(2rem,8vw,2.8rem)/1.15 "Noto Serif Display",Georgia,serif;color:var(--or);margin:18px 0 6px}
+  .sous-titre{margin:0;color:var(--doux);font-style:italic;max-width:32em}
+  .filet{width:120px;height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,var(--or),transparent)}
+
+  /* La carte : le dos, puis la face, en se retournant. */
+  .carte{width:min(62vw,300px);aspect-ratio:2/3;perspective:1200px;cursor:pointer;margin:8px 0 18px;border:0;padding:0;background:none}
+  .carte:focus-visible{outline:2px solid var(--or);outline-offset:6px;border-radius:14px}
+  .tourne{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+  .carte.retournee .tourne{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;overflow:hidden;
+    box-shadow:0 14px 30px rgba(0,0,0,.55);border:1px solid rgba(205,175,114,.55)}
+  .face img{width:100%;height:100%;display:block}
+  .devant{transform:rotateY(180deg)}
+  .consigne{margin:0;color:var(--doux);font-style:italic;min-height:1.6em}
+
+  /* La lecture, qui apparaît une fois la carte retournée. */
+  .lecture{max-width:34em;opacity:0;transform:translateY(8px);transition:opacity .9s ease .5s,transform .9s ease .5s}
+  .lecture.visible{opacity:1;transform:none}
+  .message{font-style:italic;font-size:1.15rem;margin:0 0 14px}
+  .bref{margin:0 0 14px}
+  .conseil{font-style:italic;color:var(--or);margin:0}
+  .lien-dore{background:none;border:0;color:var(--or);font:inherit;font-size:16px;cursor:pointer;padding:10px;margin-top:18px;
+    border-bottom:1px solid rgba(205,175,114,.5)}
+  .lien-dore:hover{border-bottom-color:var(--or)}
+  .lecture .lien-dore{display:block;margin:18px auto 0}
+
+  /* La fiche complète, comme dans l'application. */
+  .fiche{text-align:left;margin-top:8px}
+  .fiche .mots{text-align:center;font-style:italic;color:var(--doux);margin:14px 0 4px}
+  .fiche h3{font:700 1.05rem/1.4 "Noto Serif",Georgia,serif;margin:22px 0 6px}
+  .fiche p{margin:0 0 10px}
+
+  /* L'application. */
+  .appli{max-width:34em;margin-top:10px;border:1px solid rgba(205,175,114,.4);border-radius:14px;padding:18px 22px;background:rgba(20,22,25,.45)}
+  .appli h3{font:400 1.35rem/1.3 "Noto Serif Display",Georgia,serif;color:var(--or);margin:0 0 8px}
+  .appli p{margin:0 0 10px;text-align:left}
+  .statut{display:inline-block;margin-top:6px;padding:6px 16px;border:1px solid rgba(205,175,114,.6);border-radius:999px;color:var(--or);font-size:15px}
+  .note{max-width:34em;margin-top:26px;font-size:13px;line-height:1.5;color:var(--doux);opacity:.85}
+  @media (prefers-reduced-motion:reduce){.tourne,.lecture{transition:none}}
+</style>
+</head>
+<body>
+  <a class="retour" href="index.html">← Mes applications</a>
+
+  <h1>L'Étoile du Passeur</h1>
+  <p class="sous-titre">Un oracle de cinquante cartes peintes à l'aquarelle, pour réfléchir à ce que vous vivez.</p>
+  <div class="filet"></div>
+
+  <button class="carte" id="carte" type="button" aria-label="Retourner la carte">
+    <div class="tourne">
+      <div class="face"><img src="etoile/dos.webp" alt=""></div>
+      <div class="face devant"><img id="image" alt=""></div>
+    </div>
+  </button>
+  <p class="consigne" id="consigne">Pensez à votre question, puis touchez la carte.</p>
+
+  <section class="lecture" id="lecture" aria-live="polite">
+    <p class="message" id="message"></p>
+    <p class="bref" id="bref"></p>
+    <p class="conseil" id="conseil"></p>
+    <button class="lien-dore" id="ouvrir" type="button" aria-expanded="false" aria-controls="fiche">Lire la fiche de la carte</button>
+    <div class="fiche" id="fiche" hidden></div>
+    <button class="lien-dore" id="encore" type="button">Tirer une autre carte</button>
+  </section>
+
+  <div class="filet"></div>
+
+  <section class="appli">
+    <h3>Dans l'application</h3>
+    <p>Les tirages à trois et à sept cartes, les cartes côté ombre, la carte en filigrane, la numérologie, les thèmes amour, travail, argent et chemin intérieur, et le journal de vos tirages.</p>
+    <p>Sans Internet, sans publicité.</p>
+    <span class="statut">En préparation</span>
+  </section>
+
+  <p class="note">Cet oracle ne prédit pas l'avenir&#8239;: il vous tend une image, et c'est vous qui voyez ce qu'elle éclaire.
+  Imaginé par François. Images et textes créés avec l'aide d'une intelligence artificielle.</p>
+
+<script>
+'use strict';
+const carte = document.getElementById('carte');
+const lecture = document.getElementById('lecture');
+const consigne = document.getElementById('consigne');
+let cartes = [];
+let tiree = null;
+
+// Une carte au hasard, autre que la précédente ; son image est chargée avant qu'on la retourne.
+function preparer() {
+  const autres = cartes.filter(c => c !== tiree);
+  tiree = autres[Math.floor(Math.random() * autres.length)];
+  const image = document.getElementById('image');
+  image.src = 'etoile/' + String(tiree.n).padStart(2, '0') + '.webp';
+  image.alt = tiree.titre;
+}
+
+function retourner() {
+  if (!tiree || carte.classList.contains('retournee')) return;
+  carte.classList.add('retournee');
+  carte.setAttribute('aria-label', tiree.titre);
+  consigne.textContent = '';
+  document.getElementById('message').textContent = tiree.message;
+  document.getElementById('bref').textContent = tiree.bref;
+  document.getElementById('conseil').textContent = tiree.conseil;
+  lecture.classList.add('visible');
+}
+
+// Un texte de la fiche : paragraphes séparés par une ligne vide ; *ainsi* en italique.
+function paragraphes(parent, texte) {
+  for (const bloc of texte.split(/\n\s*\n/)) {
+    const p = document.createElement('p');
+    bloc.split('*').forEach((morceau, i) => {
+      if (i % 2 === 1) {
+        const em = document.createElement('em');
+        em.textContent = morceau;
+        p.appendChild(em);
+      } else {
+        p.appendChild(document.createTextNode(morceau));
+      }
+    });
+    parent.appendChild(p);
+  }
+}
+
+function remplirFiche() {
+  const fiche = document.getElementById('fiche');
+  fiche.replaceChildren();
+  const mots = document.createElement('p');
+  mots.className = 'mots';
+  mots.textContent = tiree.mots;
+  fiche.appendChild(mots);
+  for (const rubrique of tiree.fiche) {
+    const titre = document.createElement('h3');
+    titre.textContent = rubrique.titre;
+    titre.style.color = tiree.couleur;
+    fiche.appendChild(titre);
+    paragraphes(fiche, rubrique.texte);
+  }
+}
+
+function basculerFiche() {
+  const fiche = document.getElementById('fiche');
+  const bouton = document.getElementById('ouvrir');
+  const ouvrir = fiche.hidden;
+  if (ouvrir) remplirFiche();
+  fiche.hidden = !ouvrir;
+  bouton.setAttribute('aria-expanded', String(ouvrir));
+  bouton.textContent = ouvrir ? 'Refermer la fiche' : 'Lire la fiche de la carte';
+}
+
+function recommencer() {
+  const fiche = document.getElementById('fiche');
+  if (!fiche.hidden) basculerFiche();
+  lecture.classList.remove('visible');
+  carte.classList.remove('retournee');
+  carte.setAttribute('aria-label', 'Retourner la carte');
+  consigne.textContent = 'Pensez à votre question, puis touchez la carte.';
+  // L'image change une fois la carte revenue sur le dos.
+  setTimeout(preparer, 1100);
+  carte.focus();
+}
+
+carte.addEventListener('click', retourner);
+document.getElementById('encore').addEventListener('click', recommencer);
+document.getElementById('ouvrir').addEventListener('click', basculerFiche);
+fetch('etoile/cartes.json').then(r => r.json()).then(c => { cartes = c; preparer(); });
+</script>
+</body>
+</html>
