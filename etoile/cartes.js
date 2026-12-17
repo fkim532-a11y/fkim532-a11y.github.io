@@ -1,4 +1,4 @@
-[
+const CARTES = [
  {
   "n": 1,
   "titre": "Le Passeur",
@@ -2599,4 +2599,4 @@
    }
   ]
  }
-]
+];

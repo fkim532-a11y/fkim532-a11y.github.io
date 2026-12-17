@@ -99,12 +99,13 @@
   <p class="note">Cet oracle ne prédit pas l'avenir&#8239;: il vous tend une image, et c'est vous qui voyez ce qu'elle éclaire.
   Imaginé par François. Images et textes créés avec l'aide d'une intelligence artificielle.</p>
 
+<script src="etoile/cartes.js"></script>
 <script>
 'use strict';
 const carte = document.getElementById('carte');
 const lecture = document.getElementById('lecture');
 const consigne = document.getElementById('consigne');
-let cartes = [];
+const cartes = CARTES;
 let tiree = null;
 
 // Une carte au hasard, autre que la précédente ; son image est chargée avant qu'on la retourne.
@@ -185,7 +186,7 @@ function recommencer() {
 carte.addEventListener('click', retourner);
 document.getElementById('encore').addEventListener('click', recommencer);
 document.getElementById('ouvrir').addEventListener('click', basculerFiche);
-fetch('etoile/cartes.json').then(r => r.json()).then(c => { cartes = c; preparer(); });
+preparer();
 </script>
 </body>
 </html>
