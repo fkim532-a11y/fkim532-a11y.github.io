@@ -213,7 +213,7 @@ const CARTES = [
   "nombre": 24,
   "couleur": "#D4AB85",
   "message": "« Une petite flamme gardée vaut mieux qu'un grand feu laissé seul. »",
-  "bref": "Une carte de foyer. Elle parle de ce qu'il faut entretenir chaque jour pour que cela reste vivant.",
+  "bref": "Une carte de constance. Elle parle de ce qu'il faut entretenir chaque jour pour que cela reste vivant.",
   "conseil": "Quelle flamme, dans votre vie, a besoin de votre soin aujourd'hui ?",
   "mots": "foyer · constance · protection",
   "fiche": [
@@ -629,7 +629,7 @@ const CARTES = [
   "nombre": 47,
   "couleur": "#A9B897",
   "message": "« Visez juste, et ne lâchez pas la piste. »",
-  "bref": "Une carte de but. Elle invite à poursuivre ce que vous voulez, par vous-même.",
+  "bref": "Une carte d'autonomie. Elle invite à poursuivre ce que vous voulez, par vous-même.",
   "conseil": "Quel est vraiment votre but, et suivez-vous la bonne piste ?",
   "mots": "autonomie · instinct · poursuivre son but",
   "fiche": [
@@ -2137,7 +2137,7 @@ const CARTES = [
   "nombre": 36,
   "couleur": "#D2A9AF",
   "message": "« Autour du même feu, chacun a plus chaud. »",
-  "bref": "Une carte des autres. Elle parle de famille, d'amis, de ceux qui font partie de votre cercle.",
+  "bref": "Une carte d'appartenance. Elle parle de famille, d'amis, de ceux qui font partie de votre cercle.",
   "conseil": "Qui est autour de votre feu, et à qui pourriez-vous tendre le bras ?",
   "mots": "entraide · liens · appartenance",
   "fiche": [
