@@ -377,7 +377,7 @@ function ecranLecture() {
         passe: t.choisies.slice(0, debut), septiemeVue: !sept || vues.includes(6), prudence: t.avis === 'pas_vraiment', ombres: t.ombres.map(p => p - debut),
       }), voirFiche));
       if (t.toutVu) {
-        fin.replaceChildren(el('div.marge', {}, champNotes(t.garde)), !garde.possible && el('p.marge', {}, E.pas_garde), bouton(E.retour_menu, accueil));
+        fin.replaceChildren(el('div.marge', {}, champNotes(t.garde), !garde.possible && el('p', {}, E.pas_garde)), bouton(E.retour_menu, accueil));
         tailler();
       }
     }
