@@ -70,6 +70,7 @@ button.carte{width:100%}
 .place-vide{aspect-ratio:2/3;border:1px solid rgba(205,175,114,.45);border-radius:4.4%/2.95%;transition:.15s}
 .place-vide.visee{border-color:var(--or);box-shadow:0 0 0 1.5px var(--or);background:rgba(205,175,114,.15)}
 .carte-eventail{position:absolute;left:0;top:0;border-radius:4.4%/2.95%;box-shadow:0 0 0 .7px rgba(205,175,114,.55),0 2px 5px rgba(0,0,0,.16);will-change:transform;pointer-events:none}
+.double-paquet{position:absolute;inset:0;pointer-events:none}
 .table .pensez{position:absolute;left:0;right:0;bottom:36px;padding:0 24px;text-align:center;font-size:1.25rem;transition:opacity 1s ease}
 .table.ouverte .pensez{opacity:0}
 .table .laisser{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:7000;white-space:nowrap;visibility:hidden}

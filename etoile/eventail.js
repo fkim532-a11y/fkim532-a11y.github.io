@@ -11,6 +11,8 @@ const DEBUT_RENTREE = 3300;
 const ENTRE_PAQUETS = 240;
 const RENTRER = 1150;
 const PAQUETS = 10;
+const DEBUT_PASSAGE = 400; // un petit paquet en route passe dessus ou dessous…
+const PASSAGE = 280; // … en fondu, pour ne pas sauter d'une image à l'autre
 const DUREE_RONDE = DEBUT_RENTREE + (PAQUETS - 1) * ENTRE_PAQUETS + RENTRER;
 const TOUR_RONDE = 75; // degrés
 const RAYON_RONDE = 0.8; // en largeurs de carte
@@ -93,6 +95,19 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
     parent.append(img);
     return img;
   });
+  // Le double de chaque petit paquet, montré seulement pendant qu'il passe dessus ou dessous.
+  const doubles = Array.from({ length: PAQUETS }, (_, p) => {
+    const boite = document.createElement('div');
+    boite.className = 'double-paquet';
+    boite.hidden = true;
+    const images = new Map();
+    petits.forEach((q, i) => { if (q === p) { const img = cartes[i].cloneNode(); images.set(i, img); boite.append(img); } });
+    parent.append(boite);
+    // Tout le paquet se redresse dans le même sens, choisi à son départ.
+    const milieu = [...images.keys()].reduce((a, i) => a + rangs[i], 0) / images.size;
+    const depart = 360 * milieu / total + TOUR_RONDE * doux(DEBUT_RENTREE + p * ENTRE_PAQUETS, DUREE_RONDE);
+    return { boite, images, tours: 360 * Math.round(depart / 360) };
+  });
   const vol = paquet.map(() => new Glisse(0)), lever = paquet.map(() => new Glisse(0));
   const temps = new Glisse(0), ouverture = new Glisse(0), prise = new Glisse(0), efface = new Glisse(1);
   const lachees = new Map();
@@ -114,7 +129,7 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
     const sommetY = bas - MARGE - carteH / 2 * Math.cos(DEMI_ANGLE) - carteL / 2 * Math.sin(DEMI_ANGLE) - rayon * (1 - Math.cos(DEMI_ANGLE));
     const tailleRonde = Math.min(Math.min(largeur, H) * 0.495 / (carteL * RAYON_RONDE + carteH / 2), TAILLE_MELANGE);
     g = { W, H, carteL, carteH, placeL, rayon, sommetY, tailleRonde, centreX: W / 2, centreY: H / 2, soulevement: 34 };
-    cartes.forEach(c => { c.style.width = carteL + 'px'; c.style.height = carteH + 'px'; });
+    [...cartes, ...doubles.flatMap(d => [...d.images.values()])].forEach(c => { c.style.width = carteL + 'px'; c.style.height = carteH + 'px'; });
   }
 
   const rentree = (p, t) => doux(t - DEBUT_MELANGE - DEBUT_RENTREE - p * ENTRE_PAQUETS, RENTRER);
@@ -136,8 +151,8 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
       const my = g.centreY - g.carteH * 0.1 - Math.cos(ar) * rr - entre(rang, i, retour) * 0.6 * (1 - ecartee);
       p.x = entre(mx, p.x, ouv);
       p.y = entre(my, p.y, ouv);
-      // En rentrant, la carte se redresse par le chemin le plus court.
-      p.angle += (1 - ouv) * (retour === 0 ? tourne : ((tourne + 180) % 360 - 180) * (1 - retour));
+      // En rentrant, la carte se redresse, dans le même sens que tout son paquet.
+      p.angle += (1 - ouv) * (retour === 0 ? tourne : (tourne - doubles[petits[i]].tours) * (1 - retour));
       p.echelle = entre(p.echelle, g.tailleRonde, ecartee);
     }
     if (lachee) p = sousLeDoigt(lachee);
@@ -155,6 +170,12 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
     const tt = temps.lire(t), ouv = ouverture.lire(t), pr = prise.lire(t), ef = efface.lire(t);
     parent.style.opacity = Math.min(1, tt / APPARITION);
     let bouge = ![temps, ouverture, prise, efface].every(x => x.finie(t));
+    // 0 : le paquet est encore à sa hauteur dans la ronde ; 1 : il est passé dessus ou dessous.
+    const passages = doubles.map((d, p) => {
+      const f = doux(tt - DEBUT_MELANGE - DEBUT_RENTREE - p * ENTRE_PAQUETS - DEBUT_PASSAGE, PASSAGE);
+      d.boite.hidden = f <= 0 || f >= 1;
+      return f;
+    });
     paquet.forEach((carte, i) => {
       const place = tirage.placeDe(carte), emportee = enMain === i;
       let p = position(i, place, tt, ouv, lever[i].lire(t), vol[i].lire(t), lachees.get(carte));
@@ -162,8 +183,17 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
       const s = cartes[i].style;
       s.transform = `translate(${(p.x - g.carteL / 2).toFixed(2)}px,${(p.y - g.carteH / 2).toFixed(2)}px) rotate(${p.angle.toFixed(3)}deg) scale(${p.echelle.toFixed(4)})`;
       // Dessus ou dessous : les cartes choisies passent sous l'éventail, celle du doigt par-dessus tout.
-      const rentrant = rentree(petits[i], tt) > 0.35;
-      s.zIndex = emportee ? 6000 : place >= 0 ? 1 + place : 10 + (!rentrant ? rangs[i] + 1000 : petits[i] % 2 === 0 ? i : i + 2000);
+      const f = passages[petits[i]], dessous = petits[i] % 2 === 0;
+      const avant = 10 + rangs[i] + 1000, apres = 10 + (dessous ? i : i + 2000);
+      // Pendant le passage, la carte est à la plus basse des deux hauteurs ; son double, à la plus haute, apparaît ou s'efface.
+      s.zIndex = emportee ? 6000 : place >= 0 ? 1 + place : f <= 0 ? avant : f >= 1 ? apres : Math.min(avant, apres);
+      if (f > 0 && f < 1) {
+        const { boite, images } = doubles[petits[i]], d = images.get(i).style;
+        d.transform = s.transform;
+        d.zIndex = i;
+        boite.style.zIndex = Math.max(avant, apres);
+        boite.style.opacity = dessous ? 1 - f : f;
+      }
       s.opacity = place >= 0 ? 1 : ef;
       if (!vol[i].finie(t) || !lever[i].finie(t)) bouge = true;
     });
