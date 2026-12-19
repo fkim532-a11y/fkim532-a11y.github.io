@@ -128,8 +128,12 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
     const rayon = (largeur / 2 - debord - MARGE / 2) / Math.sin(DEMI_ANGLE);
     const sommetY = bas - MARGE - carteH / 2 * Math.cos(DEMI_ANGLE) - carteL / 2 * Math.sin(DEMI_ANGLE) - rayon * (1 - Math.cos(DEMI_ANGLE));
     const tailleRonde = Math.min(Math.min(largeur, H) * 0.495 / (carteL * RAYON_RONDE + carteH / 2), TAILLE_MELANGE);
-    g = { W, H, carteL, carteH, placeL, rayon, sommetY, tailleRonde, centreX: W / 2, centreY: H / 2, soulevement: 34 };
-    [...cartes, ...doubles.flatMap(d => [...d.images.values()])].forEach(c => { c.style.width = carteL + 'px'; c.style.height = carteH + 'px'; });
+    // Le navigateur agrandit l'image déjà dessinée, et elle devient floue : les cartes sont donc dessinées en grand, puis réduites.
+    // Pas plus de 400 points de large : au-delà, cinquante cartes pèseraient trop sur un téléphone.
+    const net = borner(400 / (carteL * devicePixelRatio), 1, TAILLE_MELANGE);
+    parent.style.setProperty('--net', net);
+    g = { W, H, net, carteL, carteH, placeL, rayon, sommetY, tailleRonde, centreX: W / 2, centreY: H / 2, soulevement: 34 };
+    [...cartes, ...doubles.flatMap(d => [...d.images.values()])].forEach(c => { c.style.width = carteL * net + 'px'; c.style.height = carteH * net + 'px'; });
   }
 
   const rentree = (p, t) => doux(t - DEBUT_MELANGE - DEBUT_RENTREE - p * ENTRE_PAQUETS, RENTRER);
@@ -181,7 +185,7 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
       let p = position(i, place, tt, ouv, lever[i].lire(t), vol[i].lire(t), lachees.get(carte));
       if (emportee) p = versPosition(p, sousLeDoigt(dernierDoigt), pr);
       const s = cartes[i].style;
-      s.transform = `translate(${(p.x - g.carteL / 2).toFixed(2)}px,${(p.y - g.carteH / 2).toFixed(2)}px) rotate(${p.angle.toFixed(3)}deg) scale(${p.echelle.toFixed(4)})`;
+      s.transform = `translate(${(p.x - g.carteL * g.net / 2).toFixed(2)}px,${(p.y - g.carteH * g.net / 2).toFixed(2)}px) rotate(${p.angle.toFixed(3)}deg) scale(${(p.echelle / g.net).toFixed(4)})`;
       // Dessus ou dessous : les cartes choisies passent sous l'éventail, celle du doigt par-dessus tout.
       const f = passages[petits[i]], dessous = petits[i] % 2 === 0;
       const avant = 10 + rangs[i] + 1000, apres = 10 + (dessous ? i : i + 2000);
@@ -194,6 +198,7 @@ function installerEventail({ parent, tirage, animation, dos, nomCarte, placesVid
         boite.style.zIndex = Math.max(avant, apres);
         boite.style.opacity = dessous ? 1 - f : f;
       }
+      s.willChange = place >= 0 ? 'auto' : ''; // choisie, elle est redessinée à sa vraie taille
       s.opacity = place >= 0 ? 1 : ef;
       if (!vol[i].finie(t) || !lever[i].finie(t)) bouge = true;
     });
