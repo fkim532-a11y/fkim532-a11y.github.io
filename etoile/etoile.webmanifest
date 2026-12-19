@@ -1,0 +1,16 @@
+{
+  "name": "L'Étoile du Passeur",
+  "short_name": "L'Étoile",
+  "lang": "fr",
+  "id": "/etoile.html",
+  "start_url": "../etoile.html",
+  "scope": "../etoile.html",
+  "display": "standalone",
+  "background_color": "#26292D",
+  "theme_color": "#26292D",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

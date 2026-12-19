@@ -1,0 +1,153 @@
+/* Les polices et les couleurs de l'application (Noto Serif ; l'or de l'étoile, le papier, l'ardoise). */
+@font-face{font-family:"Noto Serif";src:url(noto_regular.woff2);font-display:swap}
+@font-face{font-family:"Noto Serif";font-weight:700;src:url(noto_bold.woff2);font-display:swap}
+@font-face{font-family:"Noto Serif";font-style:italic;src:url(noto_italic.woff2);font-display:swap}
+@font-face{font-family:"Noto Serif";font-weight:700;font-style:italic;src:url(noto_bold_italic.woff2);font-display:swap}
+@font-face{font-family:"Noto Serif Display";src:url(noto_display.woff2);font-display:swap}
+:root{--or:#CDAF72;--papier:#F2E8D2;--ardoise:#26292D;--brique:#C4897D;--titre:"Noto Serif Display",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--ardoise)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--papier);font:17px/1.55 "Noto Serif",Georgia,serif;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--ardoise) url(ardoise.webp) center/cover}
+main{outline:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--or);outline-offset:4px;border-radius:8px}
+a{color:var(--or)}
+h1,h2,h3,p{margin:0}
+
+/* Les écrans : l'un s'efface, le suivant apparaît. */
+.ecran{animation:arrive .4s ease both}
+.ecran.lent{animation-duration:.8s}
+main.part>.ecran{animation:part .2s ease both}
+main.part.lent>.ecran{animation-duration:.4s}
+@keyframes arrive{from{opacity:0}}
+@keyframes part{to{opacity:0}}
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:max(64px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))}
+.page.haut{justify-content:flex-start}
+h1{font:400 clamp(2rem,8.5vw,2.6rem)/1.2 var(--titre)}
+.titre{font-weight:400;font-style:italic;font-size:1.25rem;line-height:1.4}
+.filet{width:100%;max-width:460px;height:9px;margin:14px auto;flex:none;
+  position:relative}
+.filet::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:linear-gradient(90deg,transparent,rgba(205,175,114,.7),transparent)}
+.filet::after{content:"";position:absolute;left:50%;top:1px;width:7px;height:7px;margin-left:-3.5px;background:var(--or);transform:rotate(45deg)}
+.etroit{max-width:460px}
+.fleche{position:absolute;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));z-index:20;display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
+.roue{left:auto;right:max(6px,env(safe-area-inset-right))}
+.icone{width:28px;height:28px;display:block}
+.vers-site{position:absolute;left:max(18px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));font-size:15px;text-decoration:none}
+
+.bouton{min-height:48px;padding:8px 18px;border:1px solid rgba(205,175,114,.75);border-radius:999px;background:rgba(0,0,0,.22);color:var(--or)}
+.lien{display:inline-block;min-height:48px;padding:8px 18px;color:var(--or)}
+.lien.supprimer{color:var(--brique)}
+.grand-choix{display:block;width:100%;max-width:460px;min-height:68px;padding:8px;font:400 1.45rem/1.3 var(--titre)}
+@media (hover:hover){.bouton:hover,.choix:hover{background:rgba(205,175,114,.14)}.lien:hover,.grand-choix:hover{color:var(--or);text-shadow:0 0 18px rgba(205,175,114,.6)}.lien.supprimer:hover{color:var(--brique)}}
+
+/* L'accueil. */
+.choix{display:flex;align-items:center;gap:12px;width:100%;max-width:460px;padding:10px;margin-bottom:12px;text-align:left;
+  border:1px solid rgba(205,175,114,.75);border-radius:14px;background:rgba(0,0,0,.22)}
+.choix b{display:block;font:400 1.45rem/1.3 var(--titre)}
+.choix span span{display:block;color:var(--or);font-size:.88rem;line-height:1.35}
+.petit-eventail{position:relative;flex:none;width:112px;height:96px}
+.petit-eventail img{position:absolute;left:32px;top:13px;width:47px;transform-origin:50% 130%;border-radius:4%/2.7%;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.journal{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 30px;color:var(--papier)}
+
+/* Les cartes. */
+.carte{position:relative;display:block;aspect-ratio:2/3;border-radius:4.4%/2.95%;box-shadow:0 8px 18px rgba(0,0,0,.5);background:rgba(205,175,114,.06)}
+.carte img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+.carte img.bande{inset:auto 0 0;height:25%;border-radius:0 0 4.4% 4.4%/0 0 11.8% 11.8%}
+.rangee{display:flex;justify-content:center;gap:10px}
+.rangee>div{flex:none;text-align:center;font-size:.85rem;line-height:1.35}
+.rangee .nom{display:block;margin-top:8px}
+button.carte{width:100%}
+
+/* La table : la ronde et l'éventail. */
+.table{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.table .dessus{padding-top:14px;text-align:center;opacity:0;transition:opacity 1s ease;position:relative;z-index:0}
+.table.ouverte .dessus{opacity:1}
+.consigne{font-size:1.25rem;line-height:1.4;margin-top:14px;padding:0 24px;min-height:1.4em}
+.place-vide{aspect-ratio:2/3;border:1px solid rgba(205,175,114,.45);border-radius:4.4%/2.95%;transition:.15s}
+.place-vide.visee{border-color:var(--or);box-shadow:0 0 0 1.5px var(--or);background:rgba(205,175,114,.15)}
+.carte-eventail{position:absolute;left:0;top:0;border-radius:4.4%/2.95%;box-shadow:0 0 0 .7px rgba(205,175,114,.55),0 2px 5px rgba(0,0,0,.16);will-change:transform;pointer-events:none}
+.table .pensez{position:absolute;left:0;right:0;bottom:36px;padding:0 24px;text-align:center;font-size:1.25rem;transition:opacity 1s ease}
+.table.ouverte .pensez{opacity:0}
+.table .laisser{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:7000;white-space:nowrap;visibility:hidden}
+.table.prete .laisser{visibility:visible}
+
+/* La lecture. */
+.lecture{display:flex;flex-direction:column;align-items:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 0 max(36px,env(safe-area-inset-bottom));position:relative}
+.lecture>.invite,.citation{font-style:italic;text-align:center;padding:0 22px;max-width:640px}
+.seule{transition:width .6s cubic-bezier(.4,0,.2,1)}
+.textes{width:100%;max-width:640px;padding:0 22px;display:flex;flex-direction:column;gap:6px}
+.textes h2{font:700 1.1rem/1.4 "Noto Serif",Georgia,serif;margin-top:12px}
+.textes h2.or{color:var(--or)}
+.textes .centre{text-align:center;font-size:1.22rem;line-height:1.45}
+.textes .centre.petit{font-size:1rem}
+.textes .question{font-style:italic;margin-bottom:8px}
+.textes .carte{width:120px;margin:6px auto}
+.textes .lien{align-self:center}
+.textes .calculs{white-space:pre-line;font-size:.85rem;line-height:1.5}
+.choix-avis{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.rappel{display:flex;flex-direction:column;align-items:center;width:100%;font-size:.85rem;color:var(--or)}
+.rappel .textes{color:var(--papier);font-size:17px}
+.rappel .petites{display:flex;gap:6px;margin-top:6px}
+.rappel .petites .carte{width:48px}
+.cachee{opacity:0}
+
+/* Une carte retournée en grand. */
+.en-grand{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.6);perspective:1600px;cursor:pointer}
+.en-grand .tourne{position:relative;aspect-ratio:2/3;transform-style:preserve-3d}
+.en-grand .carte{position:absolute;inset:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.en-grand .face{transform:rotateY(180deg)}
+
+/* Les fiches : une par page, on glisse de l'une à l'autre. */
+.fiches{position:fixed;inset:0;z-index:40;background:var(--ardoise) url(ardoise.webp) center/cover;animation:arrive .3s ease both}
+.pages{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.fiche{flex:none;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:max(52px,env(safe-area-inset-top)) 22px 92px}
+.fiche>*{max-width:640px;margin-left:auto;margin-right:auto}
+.fiche .carte{height:min(72vh,132vw);width:auto}
+.fiche .mots,.fiche .maxime{text-align:center;margin-top:16px}
+.fiche .mots{font-style:italic}
+.fiche .maxime{font-size:1.25rem;line-height:1.45;margin-bottom:8px}
+.fiche h2{font:700 1.1rem/1.4 "Noto Serif",Georgia,serif;margin-top:22px}
+.fiche p+p{margin-top:8px}
+.reperes{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:2px;padding:26px 0 max(8px,env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,rgba(0,0,0,.88) 45%);pointer-events:none}
+.reperes button{pointer-events:auto;width:30px;height:40px;display:grid;place-items:center}
+.reperes i{width:9px;height:9px;border:1.3px solid var(--or);transform:rotate(45deg)}
+.reperes [aria-current=true] i{background:var(--or)}
+.cote{position:absolute;top:45%;z-index:2;width:52px;height:52px;display:none;place-items:center}
+.cote.droite{right:calc(50% - 400px)}.cote.droite .icone{transform:scaleX(-1)}
+.cote.gauche{left:calc(50% - 400px)}
+@media (min-width:860px) and (hover:hover){.cote:not([hidden]){display:grid}}
+
+/* Les champs, le journal, les réglages. */
+.champ{display:block;width:100%;max-width:640px;text-align:left;font-size:.85rem;color:var(--or)}
+.champ input,.champ textarea{display:block;width:100%;margin-top:4px;padding:13px 14px;font:17px/1.5 "Noto Serif",Georgia,serif;color:var(--papier);
+  background:rgba(0,0,0,.18);border:1px solid rgba(205,175,114,.45);border-radius:6px}
+.champ textarea{min-height:108px;resize:vertical}
+.champ :focus{outline:0;border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.marge{width:100%;max-width:640px;padding:0 22px}
+.ligne-journal{display:block;width:100%;max-width:640px;text-align:left}
+.ligne-journal .quand,.quand{font-size:.85rem;color:var(--or)}
+.ligne-journal .images{display:flex;gap:8px;margin:8px 0}
+.ligne-journal .carte{width:56px}
+.ligne-journal .six .carte{width:42px}
+.ligne-journal b{display:block}
+.reglage{display:flex;align-items:center;gap:16px;width:100%;max-width:460px;min-height:56px;padding:0 8px;text-align:left}
+.reglage>:first-child{flex:1}
+.levier{flex:none;width:52px;height:30px;border:2px solid rgba(205,175,114,.6);border-radius:99px;position:relative;transition:.2s}
+.levier::after{content:"";position:absolute;left:5px;top:5px;width:16px;height:16px;border-radius:50%;background:rgba(205,175,114,.6);transition:.2s}
+[aria-checked=true] .levier{background:var(--or);border-color:var(--or)}
+[aria-checked=true] .levier::after{left:26px;background:var(--ardoise)}
+.langue{padding:8px 14px;border-radius:99px;color:var(--or)}
+.langue[aria-checked=true]{background:var(--or);color:var(--ardoise)}
+dialog{max-width:min(420px,88vw);padding:22px;color:var(--papier);background:var(--ardoise);border:1px solid rgba(205,175,114,.5);border-radius:18px;text-align:left}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font:400 1.45rem/1.3 var(--titre);margin-bottom:10px}
+dialog div{display:flex;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+@media (max-width:360px){.reglage{gap:4px}.langue{padding:8px 10px}}
+.sans-script{padding:30vh 24px;text-align:center}
+@media (prefers-reduced-motion:reduce){.ecran,main.part>.ecran,.fiches{animation-duration:.01s}.seule{transition:none}}
