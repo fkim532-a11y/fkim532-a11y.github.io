@@ -66,6 +66,8 @@ button.carte{width:100%}
 .table{position:fixed;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .table .dessus{padding-top:14px;text-align:center;opacity:0;transition:opacity 1s ease;position:relative;z-index:0}
 .table.ouverte .dessus{opacity:1}
+/* Même hauteur que dans la lecture, sous sa flèche : les cartes ne sautent pas en y arrivant. */
+@media (orientation:portrait) and (min-height:660px){.table .dessus{padding-top:60px}}
 .consigne{font-size:1.25rem;line-height:1.4;margin-top:14px;padding:0 24px;min-height:1.4em}
 .place-vide{aspect-ratio:2/3;border:1px solid rgba(205,175,114,.45);border-radius:4.4%/2.95%;transition:.15s}
 .place-vide.visee{border-color:var(--or);box-shadow:0 0 0 1.5px var(--or);background:rgba(205,175,114,.15)}

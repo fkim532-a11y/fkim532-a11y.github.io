@@ -101,8 +101,8 @@ let passage = 0;
 
 const haut = () => pile.at(-1);
 function ouvrir(nom, donnees = {}) {
-  // Depuis le menu, un écran s'empile ; du choix de la personne jusqu'aux cartes, il remplace le précédent : le retour ramène au menu.
-  const suite = ['pour_qui', 'personne', 'theme'].includes(haut()?.nom);
+  // Depuis le menu, un écran s'empile ; de la date de naissance jusqu'aux cartes, il remplace le précédent : le retour ramène au menu.
+  const suite = ['personne', 'theme'].includes(haut()?.nom);
   if (suite) {
     pile[pile.length - 1] = { nom, donnees };
     history.replaceState({ n: pile.length }, '');
@@ -110,7 +110,7 @@ function ouvrir(nom, donnees = {}) {
     pile.push({ nom, donnees });
     history.pushState({ n: pile.length }, '');
   }
-  afficher(['pour_qui', 'personne', 'theme', 'tirage'].includes(nom));
+  afficher(['personne', 'theme', 'tirage'].includes(nom));
 }
 const retour = () => history.back();
 const accueil = () => history.go(1 - pile.length);
@@ -198,30 +198,19 @@ let nombre = 3, personne = {}, tirage = null;
 const ECRANS = {};
 
 ECRANS.accueil = () => {
-  const choix = (titre, pour, dos, n) => el('button.choix', { onclick: () => { nombre = n; ouvrir('pour_qui'); } },
+  const choix = (titre, pour, dos, n) => el('button.choix', { onclick: () => { nombre = n; ouvrir('personne'); } },
     el('span.petit-eventail', {}, Array.from({ length: dos }, (_, k) =>
-      el('img', { src: DOS, alt: '', style: { transform: `rotate(${dos === 1 ? 0 : -20 + 40 * k / (dos - 1)}deg)` } }))),
+      el('img', { src: DOS, alt: '', style: { transform: `rotate(${-20 + 40 * k / (dos - 1)}deg)` } }))),
     el('span', {}, el('b', {}, titre), el('span', {}, pour)));
   return el('div.page', {},
     el('a.vers-site', { href: T.langue === 'fr' ? 'index.html' : 'en.html' }, '← ' + E.mes_applis),
     el('button.fleche.roue', { 'aria-label': E.reglages, onclick: () => ouvrir('reglages') }, icone('roue')),
     el('h1', {}, E.app_name), filet(),
-    choix(E.une_carte, E.une_carte_pour, 1, 1),
     choix(E.trois_cartes, E.trois_cartes_pour, 3, 3),
     choix(E.six_cartes, E.six_cartes_pour, 7, Regles.SEPT),
     filet(),
     el('button.bouton.journal', { onclick: () => ouvrir('journal') }, icone('livre'), E.journal));
 };
-
-ECRANS.pour_qui = () => el('div.page', {}, fleche(retour),
-  el('h2.titre', {}, E.pour_qui), filet(),
-  el('button.grand-choix', { onclick: () => {
-    personne = { prenom: '', naissance: reglages.naissance };
-    // Pas encore de date dans les réglages : on la demande une fois, et on la garde.
-    ouvrir(reglages.naissance ? 'theme' : 'personne', { moi: true });
-  } }, E.pour_moi),
-  el('button.grand-choix', { onclick: () => ouvrir('personne', { moi: false }) }, E.pour_autre),
-  filet());
 
 /** Le champ d'une date de naissance ; [changer] reçoit « 1962-09-26 », ou rien tant qu'elle n'est pas complète. */
 function champDate(titre, valeur, changer) {
@@ -230,21 +219,20 @@ function champDate(titre, valeur, changer) {
   return el('label.champ.etroit', {}, titre, champ);
 }
 
-ECRANS.personne = ({ moi }) => {
-  let naissance = '';
-  const prenom = el('input', { type: 'text', autocomplete: 'off', maxLength: 60 });
-  const continuer = bouton(E.continuer, () => valider(naissance));
-  continuer.hidden = true;
-  function valider(date) {
-    if (moi && date) regler({ naissance: date });
-    personne = { prenom: prenom.value.trim(), naissance: date };
+/** La date de naissance, redemandée à chaque tirage, déjà remplie si on la connaît (François, 20/12/2026). */
+ECRANS.personne = () => {
+  let naissance = reglages.naissance;
+  const valider = date => {
+    if (date) regler({ naissance: date }); // « Passer » ne l'efface pas
+    personne = { naissance: date };
     ouvrir('theme');
-  }
+  };
+  const continuer = bouton(E.continuer, () => valider(naissance));
+  continuer.hidden = !naissance;
   return el('div.page', {}, fleche(retour),
-    el('h2.titre', {}, moi ? E.votre_naissance : E.sa_naissance),
+    el('h2.titre', {}, E.entrer_naissance),
     el('p.etroit', { style: { marginTop: '12px' } }, E.naissance_pourquoi), filet(),
-    !moi && el('label.champ.etroit', { style: { marginBottom: '16px' } }, E.prenom_facultatif, prenom),
-    champDate(E.choisir_date, '', d => { naissance = d; continuer.hidden = !d; }), filet(),
+    champDate(E.choisir_date, naissance, d => { naissance = d; continuer.hidden = !d; }), filet(),
     continuer, lien(E.passer, () => valider('')));
 };
 
@@ -317,8 +305,7 @@ function ecranLecture() {
   const rangee = !sept ? t.choisies.map((_, i) => i) : phase ? [0, 1, 2] : [3, 4, 5];
   const noms = nomsDeLEtape();
   const invite = el('p.invite'), textes = el('div.textes'), fin = el('div.lecture', { style: { padding: 0, width: '100%' } });
-  const boites = new Map(), fleches = fleche(accueil);
-  fleches.hidden = true;
+  const boites = new Map();
 
   const boite = place => {
     const b = el('div', {}, carteDe(place));
@@ -365,7 +352,6 @@ function ecranLecture() {
     const complet = phase ? t.phaseVue : t.toutVu;
     invite.textContent = t.nombre === 1 ? (complet ? E.ouvrir_fiche_une : E.retournez_une)
       : septiemeVisible && !vues.includes(6) ? E.retournez_septieme : complet ? E.ouvrir_fiche : E.retournez;
-    fleches.hidden = t.nombre !== 1 || rien;
     if (rien) return;
     if (phase) {
       textes.replaceChildren(...textesPhase(t.choisies.slice(0, 3), vues));
@@ -399,7 +385,7 @@ function ecranLecture() {
   }
 
   const rang = el('div.rangee', {}, rangee.map((p, i) => el('div', {}, boite(p), el('span.nom', {}, noms[i]))));
-  const ecran = el('div.lecture', {}, fleches,
+  const ecran = el('div.lecture', { style: { paddingTop: '60px' } }, fleche(accueil),
     t.question && el('p.citation', {}, Regles.dire(E.citation, t.question)),
     sept && !phase && rappelPasse(t.choisies.slice(0, 3), voirFiche),
     rang, septieme, invite, textes, fin);

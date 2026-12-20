@@ -167,9 +167,6 @@ const Regles = (() => {
     const muette = p => sombre(p) && chiffresCartes[p] === chemin && SANS_CHEMIN_OMBRE.has(tirees[p].numero);
     const pluriel = p => PLURIELS.has(tirees[p].numero);
 
-    // Les cartes côté lumière liées au mois, par relation : elles tiennent en une seule phrase.
-    const auMois = { accord: [], miroir: [], tension: [], neutre: [] };
-    if (naissance) places.filter(p => vues.includes(p) && !sombre(p) && !sansMois(p)).forEach(p => auMois[relation(chiffresCartes[p], mois)].push(p));
     // Les lignes à part : les cartes côté ombre, et celles qui rejoignent le chemin de vie.
     const lignes = places.map(p => {
       if (!naissance || !vues.includes(p) || muette(p)) return null;
@@ -234,22 +231,9 @@ const Regles = (() => {
     }
     if (naissance) {
       mettre('intertitre', { texte: E.numerologie });
-      mettre('texte', { texte: `${T.numerologie.annees[anneePersonnelle(naissance, jour) - 1]} ${T.numerologie.mois[mois - 1]}` });
-      const liens = ['accord', 'miroir', 'tension'].filter(r => auMois[r].length);
-      if (liens.length) {
-        const mots = [{ texte: '☾ ' + tournure(T, 'mois') }];
-        liens.forEach((lien, i) => {
-          if (i) mots.push({ texte: ', ' + tournure(T, lien === 'tension' ? 'mois_mais' : 'mois_et') });
-          const ici = auMois[lien];
-          ici.forEach((p, k) => {
-            mots.push({ texte: k === 0 ? ' ' : k === ici.length - 1 ? ` ${E.et} ` : ', ' });
-            mots.push({ texte: enMinuscule(tirees[p].titre), couleur: tirees[p].couleur });
-          });
-          mots.push({ texte: ' ' + tournure(T, 'mois_' + lien, ici.length > 1 || pluriel(ici[0])) });
-        });
-        mots.push({ texte: '.' });
-        mettre('mots', { mots });
-      }
+      // L'année et le mois répondent au thème choisi ; sans thème (ou pas encore traduits), les textes généraux.
+      const moment = (theme && T.numerologie.themes?.[theme]) || T.numerologie;
+      mettre('texte', { texte: `${moment.annees[anneePersonnelle(naissance, jour) - 1]} ${moment.mois[mois - 1]}` });
       lignes.forEach((ligne, p) => {
         if (ligne == null) return;
         // Une carte côté ombre qui rejoint le chemin de vie : son texte dit déjà « par son côté ombre ».
