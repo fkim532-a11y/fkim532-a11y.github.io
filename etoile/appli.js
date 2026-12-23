@@ -2,8 +2,8 @@
 /* Les écrans de L'Étoile du Passeur : le menu, le tirage et sa lecture, les fiches, le journal, les réglages.
    Les règles sont dans regles.js, l'éventail dans eventail.js, les textes dans textes-fr.js et textes-en.js. */
 
-// L'anglais attend sa relecture : le bouton de langue ne se montre que sur l'ordinateur d'essai. Mettre true pour l'ouvrir à tous.
-const ANGLAIS_PRET = false;
+// L'anglais est ouvert à tous depuis le 23/12/2026, après relecture. Mettre false pour ne le montrer que sur l'ordinateur d'essai.
+const ANGLAIS_PRET = true;
 const ANGLAIS = ANGLAIS_PRET || ['localhost', '127.0.0.1', ''].includes(location.hostname);
 
 const page = document.getElementById('page');
