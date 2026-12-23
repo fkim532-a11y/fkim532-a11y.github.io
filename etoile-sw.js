@@ -1,6 +1,6 @@
 'use strict';
 /* L'Étoile du Passeur sans Internet. La version est écrite par outils/site/preparer_site.py, dans le projet de l'application. */
-const VERSION = 'ccce43652d';
+const VERSION = '886de014d6';
 const CACHE = 'etoile-' + VERSION;
 const BASE = ['etoile.html', 'etoile/style.css', 'etoile/regles.js', 'etoile/eventail.js', 'etoile/appli.js', 'etoile/textes-fr.js', 'etoile/etoile.webmanifest',
   'etoile/dos.webp', 'etoile/ardoise.webp', 'etoile/icone-192.png',
